@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Judah Plows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@400;600;700&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --cr:#9B1C1C;
+  --cr2:#C0392B;
+  --cr3:#E74C3C;
+  --blood:#6B0F0F;
+  --ink:#080608;
+  --ink2:#110D0D;
+  --ink3:#1A1212;
+  --ash:#9A8A8A;
+  --bone:#EDE0D8;
+  --white:#F8F3F0;
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  background:var(--ink);
+  color:var(--bone);
+  font-family:'DM Sans',sans-serif;
+  overflow-x:hidden;
+  cursor:crosshair;
+}
+
+/* noise overlay */
+body::after{
+  content:'';
+  position:fixed;inset:0;z-index:9000;
+  pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+/* ══════════════════════════════
+   NAV
+══════════════════════════════ */
+#nav{
+  position:fixed;top:1.8rem;left:50%;transform:translateX(-50%);
+  z-index:500;
+  background:rgba(8,6,8,0.8);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(155,28,28,0.2);
+  border-radius:100px;
+  padding:0.75rem 2.5rem;
+  display:flex;align-items:center;gap:3rem;
+  transition:top 0.4s,opacity 0.4s;
+  white-space:nowrap;
+}
+#nav.hidden{top:-5rem;opacity:0;pointer-events:none}
+.nav-brand{
+  font-family:'Anton',sans-serif;
+  font-size:1.1rem;letter-spacing:0.12em;
+  color:var(--white);text-decoration:none;
+}
+.nav-brand em{color:var(--cr3);font-style:normal}
+.nav-links{display:flex;gap:2.2rem;list-style:none}
+.nav-links a{
+  font-size:0.7rem;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--ash);text-decoration:none;transition:color 0.2s;
+}
+.nav-links a:hover{color:var(--white)}
+.nav-cta{
+  padding:0.5rem 1.4rem;background:var(--cr);color:var(--white);
+  font-size:0.68rem;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;
+  text-decoration:none;border-radius:100px;transition:background 0.2s;
+}
+.nav-cta:hover{background:var(--cr2)}
+.ham{display:none;background:none;border:none;cursor:crosshair;flex-direction:column;gap:5px;padding:4px}
+.ham span{width:22px;height:1.5px;background:var(--bone);display:block}
+.mob-nav{
+  display:none;position:fixed;inset:0;
+  background:var(--ink);z-index:490;
+  flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;
+}
+.mob-nav.open{display:flex}
+.mob-nav a{
+  font-family:'Anton',sans-serif;font-size:3.5rem;letter-spacing:0.08em;
+  color:var(--bone);text-decoration:none;transition:color 0.2s;
+}
+.mob-nav a:hover{color:var(--cr3)}
+
+/* ══════════════════════════════
+   HERO
+══════════════════════════════ */
+#hero{
+  min-height:100vh;position:relative;
+  display:flex;align-items:center;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 100%, rgba(155,28,28,0.5) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 80% 15%, rgba(107,15,15,0.2) 0%, transparent 55%),
+    linear-gradient(180deg,#080608 0%,#110A0A 60%,#1A0808 100%);
+}
+.hero-vignette{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 100% 100% at 50% 50%, transparent 35%, rgba(8,6,8,0.9) 100%);
+  pointer-events:none;
+}
+.hero-lines{
+  position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.07) 3px,rgba(0,0,0,0.07) 4px);
+}
+/* letterbox bars */
+.lb{position:absolute;left:0;right:0;background:var(--ink);z-index:10;transition:height 0.9s cubic-bezier(0.77,0,0.18,1)}
+.lb-t{top:0;height:80px}
+.lb-b{bottom:0;height:80px}
+.lb-t.open{height:0}
+.lb-b.open{height:0}
+
+.hero-content{
+  position:relative;z-index:2;
+  padding:9rem 6% 8rem;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.h-eyebrow{
+  font-family:'Cinzel',serif;
+  font-size:0.65rem;font-weight:400;letter-spacing:0.4em;text-transform:uppercase;
+  color:var(--cr3);
+  display:flex;align-items:center;gap:1.2rem;
+  margin-bottom:2.5rem;
+  animation:fadeUp 1s 0.4s both;
+}
+.h-eyebrow::before{content:'';width:40px;height:1px;background:var(--cr)}
+
+/* ── THE TITLE — two-line stacked with crimson block on PLOWS ── */
+.h-title{
+  font-family:'Anton',sans-serif;
+  font-size:clamp(5rem,15vw,16rem);
+  line-height:0.87;
+  letter-spacing:0.01em;
+  animation:titleIn 1.2s 0.55s cubic-bezier(0.16,1,0.3,1) both;
+}
+.h-title .line1{
+  display:block;
+  color:var(--white);
+}
+/* PLOWS — crimson background block with inverse text */
+.h-title .line2{
+  display:inline-block;
+  background:var(--cr);
+  color:var(--white);
+  padding:0.04em 0.18em 0.04em 0.12em;
+  position:relative;
+  margin-top:0.05em;
+  /* slight skew for dynamism */
+  transform:skewX(-1.5deg);
+  letter-spacing:0.03em;
+}
+/* red bleed line beneath the block */
+.h-title .line2::after{
+  content:'';
+  position:absolute;bottom:-6px;left:0;right:0;height:3px;
+  background:linear-gradient(to right, var(--cr3), var(--blood));
+}
+
+.h-sub{
+  font-family:'Cinzel',serif;
+  font-size:clamp(0.72rem,1.3vw,1rem);
+  font-weight:400;letter-spacing:0.1em;line-height:2.1;
+  color:var(--ash);
+  max-width:500px;
+  margin:2.5rem 0 3.5rem;
+  animation:fadeUp 1s 1s both;
+}
+.h-sub strong{color:var(--cr3);font-weight:600}
+
+.h-btns{
+  display:flex;gap:1.2rem;flex-wrap:wrap;
+  animation:fadeUp 1s 1.2s both;
+}
+.btn-solid{
+  padding:1rem 2.8rem;background:var(--cr);color:var(--white);
+  font-family:'Cinzel',serif;
+  font-size:0.68rem;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;
+  text-decoration:none;border:none;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);
+  transition:background 0.25s,transform 0.2s;display:inline-block;
+}
+.btn-solid:hover{background:var(--cr2);transform:translateY(-2px)}
+.btn-border{
+  padding:1rem 2.8rem;background:transparent;color:var(--bone);
+  font-family:'Cinzel',serif;
+  font-size:0.68rem;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;
+  text-decoration:none;border:1px solid rgba(237,224,216,0.2);
+  transition:border-color 0.25s,color 0.25s,transform 0.2s;display:inline-block;
+}
+.btn-border:hover{border-color:var(--cr3);color:var(--cr3);transform:translateY(-2px)}
+
+.h-scroll{
+  display:flex;align-items:center;gap:1rem;
+  margin-top:3.5rem;
+  font-family:'Cinzel',serif;
+  font-size:0.55rem;letter-spacing:0.32em;text-transform:uppercase;
+  color:var(--ash);opacity:0.45;
+  animation:fadeUp 1s 1.8s both;
+}
+.h-scroll::before{content:'';width:36px;height:1px;background:var(--cr)}
+
+/* ══════════════════════════════
+   SECTION DIVIDER
+══════════════════════════════ */
+.s-divide{
+  height:1px;
+  background:linear-gradient(to right,transparent,var(--cr) 25%,var(--cr2) 50%,var(--cr) 75%,transparent);
+  position:relative;
+}
+.s-divide::after{
+  content:'✦';position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  background:var(--ink2);color:var(--cr2);
+  padding:0 0.8rem;font-size:0.65rem;
+}
+
+/* ══════════════════════════════
+   SHARED SECTION LABELS
+══════════════════════════════ */
+.s-num{
+  font-family:'Cinzel',serif;
+  font-size:0.62rem;font-weight:400;letter-spacing:0.38em;text-transform:uppercase;
+  color:var(--cr2);margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:1rem;
+}
+.s-num::after{content:'';width:40px;height:1px;background:var(--cr);flex-shrink:0}
+.s-heading{
+  font-family:'Anton',sans-serif;
+  font-size:clamp(3rem,7vw,7rem);
+  line-height:0.88;letter-spacing:0.02em;
+  color:var(--white);margin-bottom:2.5rem;
+}
+.s-heading .cr{color:var(--cr3)}
+
+/* ══════════════════════════════
+   ABOUT
+══════════════════════════════ */
+#about{
+  background:var(--ink2);padding:9rem 6%;
+  position:relative;overflow:hidden;
+}
+#about::before{
+  content:'01';
+  position:absolute;right:-1rem;top:-3rem;
+  font-family:'Anton',sans-serif;
+  font-size:clamp(14rem,25vw,26rem);
+  color:rgba(155,28,28,0.04);
+  line-height:1;pointer-events:none;user-select:none;
+}
+.about-grid{
+  display:grid;grid-template-columns:5fr 4fr;
+  gap:6rem;max-width:1300px;margin:0 auto;
+  align-items:center;position:relative;z-index:1;
+}
+.about-body{
+  font-family:'DM Sans',sans-serif;
+  font-size:1rem;font-weight:300;line-height:1.95;
+  color:rgba(237,224,216,0.72);margin-bottom:1.4rem;
+}
+.pull-quote{
+  margin:2.5rem 0;padding:1.8rem 2rem;
+  border-left:3px solid var(--cr);
+  background:linear-gradient(to right,rgba(155,28,28,0.1),transparent);
+  position:relative;
+}
+.pull-quote p{
+  font-family:'Cinzel',serif;font-size:1rem;font-weight:400;line-height:1.8;
+  color:var(--bone);letter-spacing:0.04em;
+}
+.pull-quote cite{
+  display:block;margin-top:0.8rem;
+  font-family:'Cinzel',serif;font-style:normal;
+  font-size:0.6rem;letter-spacing:0.28em;text-transform:uppercase;
+  color:var(--cr3);
+}
+.about-frame{
+  width:100%;aspect-ratio:2/3;
+  background:linear-gradient(160deg,#2A0A0A 0%,#180808 40%,#200C0C 100%);
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.about-frame::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 50% 70%,rgba(155,28,28,0.3) 0%,transparent 60%);
+}
+.about-frame-icon{font-size:4rem;opacity:0.07;position:relative;z-index:1}
+.frame-corner{position:absolute;width:36px;height:36px;border-color:var(--cr);border-style:solid}
+.tl{top:0;left:0;border-width:2px 0 0 2px}
+.tr{top:0;right:0;border-width:2px 2px 0 0}
+.bl{bottom:0;left:0;border-width:0 0 2px 2px}
+.br{bottom:0;right:0;border-width:0 2px 2px 0}
+.frame-note{
+  position:absolute;bottom:1.5rem;right:1.5rem;
+  font-family:'Cinzel',serif;font-size:0.5rem;letter-spacing:0.22em;text-transform:uppercase;
+  color:var(--cr3);opacity:0.5;writing-mode:vertical-rl;transform:rotate(180deg);
+}
+.band-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:rgba(155,28,28,0.15);margin-top:1px;
+}
+.stat-box{background:var(--ink3);padding:1.5rem 1rem;text-align:center}
+.stat-big{font-family:'Anton',sans-serif;font-size:2.8rem;color:var(--cr3);line-height:1}
+.stat-tiny{font-family:'Cinzel',serif;font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--ash);opacity:0.6;margin-top:0.3rem}
+
+/* ══════════════════════════════
+   MEMBERS
+══════════════════════════════ */
+#members{
+  background:var(--blood);
+  padding:0;overflow:hidden;position:relative;
+}
+#members::before{
+  content:'THE BAND';
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:'Anton',sans-serif;
+  font-size:clamp(6rem,16vw,16rem);
+  color:rgba(0,0,0,0.18);
+  letter-spacing:0.05em;white-space:nowrap;
+  pointer-events:none;user-select:none;
+}
+.members-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;background:rgba(0,0,0,0.35);
+  position:relative;z-index:1;
+}
+.m-card{
+  background:rgba(0,0,0,0.25);
+  overflow:hidden;transition:background 0.3s;
+}
+.m-card:hover{background:rgba(0,0,0,0.5)}
+.m-photo{
+  width:100%;aspect-ratio:3/4;
+  background:linear-gradient(170deg,#3A0808,#1A0404);
+  display:flex;align-items:center;justify-content:center;
+  font-size:3rem;opacity:0.18;
+  position:relative;overflow:hidden;
+}
+.m-photo::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(107,15,15,0.85) 0%,transparent 55%);
+}
+.m-info{padding:1.5rem 1.5rem 2rem}
+.m-role{font-family:'Cinzel',serif;font-size:0.55rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--cr3);margin-bottom:0.4rem}
+.m-name{font-family:'Anton',sans-serif;font-size:1.6rem;letter-spacing:0.04em;color:var(--white)}
+.m-ph{font-size:0.7rem;font-weight:300;font-style:italic;color:var(--ash);opacity:0.45;margin-top:0.2rem}
+
+/* ══════════════════════════════
+   MUSIC
+══════════════════════════════ */
+#music{
+  background:var(--ink);padding:9rem 6%;
+  position:relative;overflow:hidden;
+}
+#music::before{
+  content:'02';
+  position:absolute;left:-1rem;top:-3rem;
+  font-family:'Anton',sans-serif;
+  font-size:clamp(14rem,25vw,26rem);
+  color:rgba(155,28,28,0.04);
+  line-height:1;pointer-events:none;user-select:none;
+}
+.music-head{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  max-width:1300px;margin:0 auto 4.5rem;
+  position:relative;z-index:1;
+}
+.music-intro{
+  font-family:'Cinzel',serif;font-size:0.82rem;font-weight:400;
+  line-height:1.9;letter-spacing:0.04em;
+  color:var(--ash);max-width:300px;text-align:right;
+}
+.albums-grid{
+  display:grid;
+  grid-template-columns:1.2fr 1fr;
+  gap:2px;
+  max-width:1300px;margin:0 auto;
+  position:relative;z-index:1;
+}
+.al-card.big .al-art{aspect-ratio:unset;height:100%;min-height:420px;}
+.albums-right{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:1fr 1fr;
+  gap:2px;
+}
+.al-card{background:var(--ink3);position:relative;overflow:hidden}
+.al-art{
+  width:100%;aspect-ratio:1;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.al-art-bg{position:absolute;inset:0;transition:transform 0.6s ease}
+.al-card:hover .al-art-bg{transform:scale(1.07)}
+.al-art-icon{font-size:2.5rem;opacity:0.06;position:relative;z-index:1}
+.al-overlay{
+  position:absolute;inset:0;
+  background:rgba(8,6,8,0.72);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity 0.3s;z-index:2;
+}
+.al-card:hover .al-overlay{opacity:1}
+.al-play{
+  padding:0.65rem 1.8rem;
+  border:1px solid var(--cr3);color:var(--cr3);
+  font-family:'Cinzel',serif;
+  font-size:0.62rem;font-weight:400;letter-spacing:0.2em;text-transform:uppercase;
+  text-decoration:none;transition:all 0.2s;
+}
+.al-play:hover{background:var(--cr3);color:var(--ink)}
+.al-meta{padding:1.5rem}
+.al-tag{font-family:'Cinzel',serif;font-size:0.55rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--cr3);margin-bottom:0.45rem}
+.al-name{font-family:'Anton',sans-serif;font-size:1.7rem;letter-spacing:0.03em;color:var(--white);line-height:1}
+.al-detail{font-size:0.68rem;font-weight:300;color:var(--ash);opacity:0.55;margin-top:0.45rem;letter-spacing:0.05em}
+
+.stream-bar{
+  max-width:1300px;margin:2.5rem auto 0;
+  display:flex;align-items:stretch;
+  border:1px solid rgba(155,28,28,0.18);
+  position:relative;z-index:1;overflow:hidden;
+}
+.stream-label{
+  padding:1.1rem 2rem;
+  font-family:'Cinzel',serif;font-size:0.58rem;letter-spacing:0.28em;text-transform:uppercase;
+  color:var(--cr3);background:rgba(155,28,28,0.1);
+  white-space:nowrap;border-right:1px solid rgba(155,28,28,0.18);
+  display:flex;align-items:center;
+}
+.stream-a{
+  flex:1;padding:1.1rem;text-align:center;
+  font-family:'Cinzel',serif;
+  font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--ash);text-decoration:none;
+  border-right:1px solid rgba(155,28,28,0.1);
+  transition:background 0.2s,color 0.2s;
+  display:flex;align-items:center;justify-content:center;gap:0.4rem;
+}
+.stream-a:last-child{border-right:none}
+.stream-a:hover{background:rgba(155,28,28,0.15);color:var(--white)}
+
+/* ══════════════════════════════
+   REEL
+══════════════════════════════ */
+#reel{
+  background:var(--blood);
+  padding:8rem 6%;text-align:center;
+  position:relative;overflow:hidden;
+}
+.reel-ghost{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:'Anton',sans-serif;
+  font-size:clamp(6rem,16vw,18rem);
+  color:rgba(0,0,0,0.18);white-space:nowrap;
+  pointer-events:none;user-select:none;letter-spacing:0.05em;
+}
+.reel-inner{max-width:880px;margin:0 auto;position:relative;z-index:1}
+.reel-eyebrow{
+  font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.38em;text-transform:uppercase;
+  color:rgba(237,224,216,0.45);margin-bottom:0.8rem;
+}
+.reel-title{
+  font-family:'Anton',sans-serif;
+  font-size:clamp(3rem,8vw,8rem);
+  line-height:0.9;letter-spacing:0.03em;color:var(--white);
+  margin-bottom:3rem;
+}
+.reel-title .dim{-webkit-text-stroke:1px rgba(237,224,216,0.25);color:transparent}
+.reel-box{
+  width:100%;aspect-ratio:16/9;
+  background:rgba(0,0,0,0.45);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;
+  border:1px solid rgba(237,224,216,0.07);position:relative;overflow:hidden;
+}
+.reel-box::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(155,28,28,0.07) 0%,transparent 55%);
+}
+.play-btn{
+  width:84px;height:84px;
+  border:1.5px solid rgba(237,224,216,0.35);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;color:var(--white);
+  position:relative;z-index:1;
+  transition:all 0.3s;cursor:crosshair;
+}
+.play-btn::after{
+  content:'';position:absolute;inset:-10px;
+  border:1px solid rgba(155,28,28,0.25);border-radius:50%;
+  animation:ripple 2.2s ease-in-out infinite;
+}
+@keyframes ripple{0%,100%{transform:scale(1);opacity:0.5}50%{transform:scale(1.12);opacity:0}}
+.play-btn:hover{background:var(--cr);border-color:var(--cr);transform:scale(1.06)}
+.reel-hint{font-family:'Cinzel',serif;font-size:0.58rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(237,224,216,0.3);z-index:1}
+
+/* ══════════════════════════════
+   TOUR
+══════════════════════════════ */
+#tour{
+  background:var(--ink2);padding:9rem 6%;
+  position:relative;overflow:hidden;
+}
+#tour::before{
+  content:'03';
+  position:absolute;right:-1rem;top:-3rem;
+  font-family:'Anton',sans-serif;
+  font-size:clamp(14rem,25vw,26rem);
+  color:rgba(155,28,28,0.04);
+  line-height:1;pointer-events:none;user-select:none;
+}
+.tour-wrap{max-width:1100px;margin:0 auto;position:relative;z-index:1}
+.tour-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4.5rem}
+.timeline{position:relative;padding-left:3rem}
+.timeline::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:1px;
+  background:linear-gradient(to bottom,var(--cr),rgba(155,28,28,0.08) 100%);
+}
+.t-row{
+  position:relative;
+  display:grid;grid-template-columns:90px 1fr auto;
+  align-items:center;gap:3rem;
+  padding:2.2rem 2rem 2.2rem 0;
+  border-bottom:1px solid rgba(155,28,28,0.1);
+  transition:background 0.25s,padding-left 0.25s;
+}
+.t-row::before{
+  content:'';
+  position:absolute;left:-3.4rem;top:50%;transform:translateY(-50%);
+  width:9px;height:9px;border-radius:50%;
+  background:var(--cr);box-shadow:0 0 10px rgba(155,28,28,0.6);
+  transition:transform 0.2s,box-shadow 0.2s;
+}
+.t-row:hover{background:rgba(155,28,28,0.04);padding-left:0.8rem}
+.t-row:hover::before{transform:translateY(-50%) scale(1.5);box-shadow:0 0 20px rgba(231,76,60,0.9)}
+.t-day{font-family:'Anton',sans-serif;font-size:2.8rem;color:var(--white);line-height:1}
+.t-mon{font-family:'Cinzel',serif;font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--cr3)}
+.t-venue{font-family:'Anton',sans-serif;font-size:1.5rem;letter-spacing:0.03em;color:var(--white)}
+.t-city{font-size:0.72rem;font-weight:300;color:var(--ash);opacity:0.6;margin-top:0.3rem;letter-spacing:0.06em}
+.t-tag{
+  display:inline-block;margin-top:0.5rem;
+  padding:0.2rem 0.75rem;
+  border:1px solid rgba(155,28,28,0.4);
+  font-family:'Cinzel',serif;font-size:0.52rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--cr3);
+}
+.t-tix{
+  padding:0.75rem 1.6rem;
+  border:1px solid rgba(237,224,216,0.14);color:var(--bone);
+  font-family:'Cinzel',serif;font-size:0.6rem;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;
+  text-decoration:none;white-space:nowrap;transition:all 0.25s;
+}
+.t-tix:hover{background:var(--cr);border-color:var(--cr);color:var(--white)}
+
+/* ══════════════════════════════
+   CONTACT
+══════════════════════════════ */
+#contact{
+  background:var(--ink);
+  display:grid;grid-template-columns:1fr 1fr;
+  position:relative;overflow:hidden;
+}
+#contact::before{
+  content:'04';
+  position:absolute;left:-1rem;top:50%;transform:translateY(-50%);
+  font-family:'Anton',sans-serif;
+  font-size:clamp(14rem,20vw,20rem);
+  color:rgba(155,28,28,0.025);
+  line-height:1;pointer-events:none;user-select:none;
+}
+.con-left{
+  background:var(--blood);
+  padding:8rem 5%;
+  display:flex;flex-direction:column;justify-content:center;
+  position:relative;z-index:1;overflow:hidden;
+}
+.con-left::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 90% 60% at 50% 100%,rgba(0,0,0,0.5) 0%,transparent 70%);
+  pointer-events:none;
+}
+.con-heading{
+  font-family:'Anton',sans-serif;
+  font-size:clamp(3rem,6.5vw,7rem);
+  line-height:0.88;letter-spacing:0.02em;color:var(--white);
+  position:relative;z-index:1;margin-bottom:2rem;
+}
+.con-heading .dim{-webkit-text-stroke:1.5px rgba(237,224,216,0.3);color:transparent}
+.con-sub{
+  font-family:'Cinzel',serif;font-size:0.85rem;font-weight:400;
+  line-height:1.9;letter-spacing:0.04em;
+  color:rgba(237,224,216,0.65);
+  position:relative;z-index:1;margin-bottom:3rem;max-width:360px;
+}
+.con-details{display:flex;flex-direction:column;gap:1.5rem;position:relative;z-index:1}
+.c-row{display:flex;align-items:flex-start;gap:1.1rem}
+.c-icon{
+  width:34px;height:34px;flex-shrink:0;
+  border:1px solid rgba(237,224,216,0.12);
+  display:flex;align-items:center;justify-content:center;font-size:0.85rem;
+}
+.c-label{font-family:'Cinzel',serif;font-size:0.54rem;letter-spacing:0.24em;text-transform:uppercase;color:var(--cr3);margin-bottom:0.2rem}
+.c-val{font-size:0.82rem;font-weight:300;letter-spacing:0.05em;color:rgba(237,224,216,0.7)}
+
+.con-right{
+  background:var(--ink2);
+  padding:8rem 5%;
+  display:flex;flex-direction:column;justify-content:center;
+  position:relative;z-index:1;
+}
+.con-form{display:flex;flex-direction:column;gap:1px}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:1px}
+.f-inp{
+  background:rgba(255,255,255,0.025);
+  border:none;border-bottom:1px solid rgba(155,28,28,0.2);
+  padding:1.3rem 1.1rem;
+  color:var(--bone);font-family:'DM Sans',sans-serif;
+  font-size:0.85rem;font-weight:300;
+  outline:none;width:100%;
+  transition:border-color 0.25s,background 0.25s;
+}
+.f-inp::placeholder{color:rgba(154,138,138,0.35);font-style:italic}
+.f-inp:focus{border-bottom-color:var(--cr3);background:rgba(155,28,28,0.04)}
+.f-inp.wide{grid-column:1/-1}
+textarea.f-inp{resize:vertical;min-height:130px}
+select.f-inp{appearance:none}
+select.f-inp option{background:var(--ink2)}
+.f-send{
+  padding:1.3rem;background:var(--cr);color:var(--white);
+  font-family:'Anton',sans-serif;font-size:1.05rem;letter-spacing:0.16em;text-transform:uppercase;
+  border:none;cursor:crosshair;width:100%;
+  transition:background 0.25s,letter-spacing 0.3s;margin-top:1px;
+}
+.f-send:hover{background:var(--cr2);letter-spacing:0.22em}
+
+/* ══════════════════════════════
+   FOOTER
+══════════════════════════════ */
+footer{
+  background:var(--ink);
+  border-top:1px solid rgba(155,28,28,0.12);
+  padding:2.5rem 6%;
+  display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;gap:2rem;
+}
+.f-logo{font-family:'Anton',sans-serif;font-size:1.3rem;letter-spacing:0.1em;color:var(--white)}
+.f-logo em{color:var(--cr3);font-style:normal}
+.f-tag{font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.18em;color:var(--ash);opacity:0.4;margin-top:0.25rem}
+.f-copy{font-family:'Cinzel',serif;font-size:0.55rem;letter-spacing:0.12em;color:rgba(154,138,138,0.3);text-align:center}
+.f-socs{display:flex;gap:0.8rem;justify-content:flex-end}
+.f-soc{
+  width:34px;height:34px;border:1px solid rgba(155,28,28,0.18);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.65rem;font-style:normal;color:var(--ash);
+  text-decoration:none;transition:all 0.25s;
+}
+.f-soc:hover{border-color:var(--cr3);color:var(--cr3)}
+
+/* ══════════════════════════════
+   ANIMATIONS
+══════════════════════════════ */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(22px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes titleIn{
+  from{opacity:0;transform:translateY(38px) skewY(1.5deg)}
+  to{opacity:1;transform:translateY(0) skewY(0)}
+}
+
+/* stagger helpers */
+.d1{transition-delay:0.1s}
+.d2{transition-delay:0.2s}
+.d3{transition-delay:0.3s}
+.d4{transition-delay:0.4s}
+.d5{transition-delay:0.5s}
+
+/* ══════════════════════════════
+   RESPONSIVE
+══════════════════════════════ */
+@media(max-width:1100px){
+  .about-grid{grid-template-columns:1fr;gap:3.5rem}
+  .albums-grid{grid-template-columns:1fr 1fr}
+  .al-card.big{grid-row:auto}
+  .al-card.big .al-art{aspect-ratio:1}
+  .al-card.big .al-name{font-size:2rem}
+  #contact{grid-template-columns:1fr}
+  .con-left{display:none}
+  footer{grid-template-columns:1fr 1fr}
+  .f-copy{grid-column:1/-1;order:3;text-align:center}
+}
+@media(max-width:768px){
+  #nav{padding:0.65rem 1.2rem;gap:1.5rem;top:1rem}
+  .nav-links,.nav-cta{display:none}
+  .ham{display:flex}
+  #about,#music,#tour,#reel{padding:6rem 5%}
+  #contact{padding:6rem 5%}
+  .music-head{flex-direction:column;align-items:flex-start;gap:1.5rem}
+  .music-intro{text-align:left;max-width:100%}
+  .albums-grid{grid-template-columns:1fr}
+  .albums-right{grid-template-columns:1fr 1fr}
+  .stream-bar{flex-wrap:wrap}
+  .stream-label{width:100%;border-right:none;border-bottom:1px solid rgba(155,28,28,0.18)}
+  .stream-a{min-width:50%;border-bottom:1px solid rgba(155,28,28,0.08)}
+  .tour-top{flex-direction:column;align-items:flex-start;gap:1.5rem}
+  .t-row{grid-template-columns:70px 1fr;gap:1.5rem}
+  .t-tix{display:none}
+  .members-grid{grid-template-columns:1fr 1fr}
+  footer{grid-template-columns:1fr;text-align:center}
+  .f-socs{justify-content:center}
+  .f-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="index.html" class="nav-brand">JUDAH <em>PLOWS</em></a>
+  <ul class="nav-links">
+    <li><a href="about.html">About</a></li>
+    <li><a href="music.html">Music</a></li>
+    <li><a href="#tour">Tour</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Book Us</a>
+  <button class="ham" id="hamBtn" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="about.html" onclick="closeMob()">About</a>
+  <a href="music.html" onclick="closeMob()">Music</a>
+  <a href="#tour" onclick="closeMob()">Tour</a>
+  <a href="#contact" onclick="closeMob()">Contact</a>
+</div>
+
+<!-- ════ HERO ════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-vignette"></div>
+  <div class="hero-lines"></div>
+  <div class="lb lb-t" id="lbt"></div>
+  <div class="lb lb-b" id="lbb"></div>
+
+  <div class="hero-content">
+    <div class="h-eyebrow">Contemporary Christian · Rock · Worship</div>
+    <h1 class="h-title">
+      <span class="line1">JUDAH</span>
+      <span class="line2">PLOWS</span>
+    </h1>
+    <p class="h-sub">
+      We don't just play music —<br>
+      <strong>we wage worship.</strong><br>
+      Rock forged in faith. Every note an offering.
+    </p>
+    <div class="h-btns">
+      <a href="#music" class="btn-solid">Hear the Music</a>
+      <a href="#tour" class="btn-border">Upcoming Shows</a>
+    </div>
+  </div>
+  <div class="h-scroll">Scroll to explore</div>
+</section>
+
+<div class="s-divide"></div>
+
+<!-- ════ ABOUT ════ -->
+<section id="about">
+  <div class="about-grid">
+    <div>
+      <div class="s-num rv rv-l">01 — Our Story</div>
+      <h2 class="s-heading rv d1">BORN<br>FOR <span class="cr">BATTLE</span></h2>
+      <p class="about-body rv d2">Judah Plows is more than a band. We're a full-force, full-faith rock outfit that refuses to separate the power of great music from the presence of God. We play hard. We worship harder.</p>
+      <p class="about-body rv d3">Our name comes from the tribe of Judah — the ones who led the Israelite army into war not with swords, but with songs. That's who we are. Every show is a battlefield, and music is our weapon.</p>
+      <div class="pull-quote rv d4">
+        <p>Those who sow in tears will reap with shouts of joy.</p>
+        <cite>Psalm 126:5</cite>
+      </div>
+      <a href="#contact" class="btn-solid rv d5" style="margin-top:0.5rem">Book the Band</a>
+    </div>
+    <div>
+      <div class="about-frame rv d2">
+        <div class="about-frame-icon">🎸</div>
+        <div class="frame-corner tl"></div>
+        <div class="frame-corner tr"></div>
+        <div class="frame-corner bl"></div>
+        <div class="frame-corner br"></div>
+        <div class="frame-note">Band Photo · Coming Soon</div>
+      </div>
+      <div class="band-stats rv d3">
+        <div class="stat-box"><div class="stat-big">3+</div><div class="stat-tiny">Years</div></div>
+        <div class="stat-box"><div class="stat-big">50+</div><div class="stat-tiny">Shows</div></div>
+        <div class="stat-box"><div class="stat-big">3</div><div class="stat-tiny">Releases</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ MEMBERS ════ -->
+<section id="members">
+  <div class="members-grid">
+    <div class="m-card">
+      <div class="m-photo">🎤</div>
+      <div class="m-info">
+        <div class="m-role">Lead Vocals</div>
+        <div class="m-name">YOUR NAME</div>
+        <div class="m-ph">Replace with real name</div>
+      </div>
+    </div>
+    <div class="m-card">
+      <div class="m-photo">🎸</div>
+      <div class="m-info">
+        <div class="m-role">Lead Guitar</div>
+        <div class="m-name">YOUR NAME</div>
+        <div class="m-ph">Replace with real name</div>
+      </div>
+    </div>
+    <div class="m-card">
+      <div class="m-photo">🥁</div>
+      <div class="m-info">
+        <div class="m-role">Drums</div>
+        <div class="m-name">YOUR NAME</div>
+        <div class="m-ph">Replace with real name</div>
+      </div>
+    </div>
+    <div class="m-card">
+      <div class="m-photo">🎹</div>
+      <div class="m-info">
+        <div class="m-role">Keys / Bass</div>
+        <div class="m-name">YOUR NAME</div>
+        <div class="m-ph">Replace with real name</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="s-divide"></div>
+
+<!-- ════ MUSIC ════ -->
+<section id="music">
+  <div class="music-head">
+    <div>
+      <div class="s-num rv rv-l">02 — Discography</div>
+      <h2 class="s-heading rv d1" style="margin-bottom:0">THE<br><span class="cr">MUSIC</span></h2>
+    </div>
+    <p class="music-intro rv d2">Songs forged in fire, anchored in faith. Available wherever you listen.</p>
+  </div>
+
+  <div class="albums-grid">
+    <!-- BIG LEFT CARD -->
+    <div class="al-card big">
+      <div class="al-art">
+        <div class="al-art-bg" style="background:linear-gradient(160deg,#3A0808,#1A0404 50%,#2A0808);position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+          <svg viewBox="0 0 200 200" width="130" opacity="0.12" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="95" stroke="#C0392B" stroke-width="1"/>
+            <circle cx="100" cy="100" r="58" stroke="#C0392B" stroke-width="1"/>
+            <circle cx="100" cy="100" r="10" fill="#C0392B"/>
+            <line x1="100" y1="5" x2="100" y2="42" stroke="#C0392B"/>
+            <line x1="100" y1="158" x2="100" y2="195" stroke="#C0392B"/>
+            <line x1="5" y1="100" x2="42" y2="100" stroke="#C0392B"/>
+            <line x1="158" y1="100" x2="195" y2="100" stroke="#C0392B"/>
+          </svg>
+        </div>
+        <div class="al-overlay"><a href="#" class="al-play">Listen Now</a></div>
+        <div class="al-art-icon">💿</div>
+      </div>
+      <div class="al-meta">
+        <div class="al-tag">Latest Album · 2024</div>
+        <div class="al-name" style="font-size:2.4rem">Seeds of Hope</div>
+        <div class="al-detail">10 Tracks · Rock / Worship · Full Length</div>
+      </div>
+    </div>
+    <!-- RIGHT 2x2 GRID -->
+    <div class="albums-right">
+      <div class="al-card">
+        <div class="al-art">
+          <div class="al-art-bg" style="background:linear-gradient(135deg,#1A0808,#3A1208);position:absolute;inset:0"></div>
+          <div class="al-overlay"><a href="#" class="al-play">Listen</a></div>
+          <div class="al-art-icon">🎵</div>
+        </div>
+        <div class="al-meta">
+          <div class="al-tag">EP · 2023</div>
+          <div class="al-name">Before the Dawn</div>
+          <div class="al-detail">5 Tracks · Worship Rock</div>
+        </div>
+      </div>
+      <div class="al-card">
+        <div class="al-art">
+          <div class="al-art-bg" style="background:linear-gradient(135deg,#200810,#1A0408);position:absolute;inset:0"></div>
+          <div class="al-overlay"><a href="#" class="al-play">Listen</a></div>
+          <div class="al-art-icon">🎶</div>
+        </div>
+        <div class="al-meta">
+          <div class="al-tag">Single · 2022</div>
+          <div class="al-name">Rise &amp; Go</div>
+          <div class="al-detail">Debut Single · Rock</div>
+        </div>
+      </div>
+      <div class="al-card">
+        <div class="al-art">
+          <div class="al-art-bg" style="background:linear-gradient(135deg,#0F0A18,#1A0A2A);position:absolute;inset:0"></div>
+          <div class="al-overlay"><a href="#" class="al-play">Listen</a></div>
+          <div class="al-art-icon">🎸</div>
+        </div>
+        <div class="al-meta">
+          <div class="al-tag">Single · 2021</div>
+          <div class="al-name">Hold the Line</div>
+          <div class="al-detail">Early Single · Worship Rock</div>
+        </div>
+      </div>
+      <div class="al-card">
+        <div class="al-art">
+          <div class="al-art-bg" style="background:linear-gradient(135deg,#0A1208,#121A0A);position:absolute;inset:0"></div>
+          <div class="al-overlay"><a href="#" class="al-play">Listen</a></div>
+          <div class="al-art-icon">🔥</div>
+        </div>
+        <div class="al-meta">
+          <div class="al-tag">Live · 2021</div>
+          <div class="al-name">Open the Gates</div>
+          <div class="al-detail">Live Recording · Worship</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stream-bar rv d2">
+    <div class="stream-label">Stream On</div>
+    <a href="#" class="stream-a">🎵 Spotify</a>
+    <a href="#" class="stream-a">▶ YouTube</a>
+    <a href="#" class="stream-a">🍎 Apple Music</a>
+    <a href="#" class="stream-a">☁ SoundCloud</a>
+  </div>
+</section>
+
+<!-- ════ REEL ════ -->
+<section id="reel">
+  <div class="reel-ghost">WORSHIP</div>
+  <div class="reel-inner">
+    <div class="reel-eyebrow rv">Live &amp; In Concert</div>
+    <div class="reel-title rv d1">WATCH<br><span class="dim">THE REEL</span></div>
+    <div class="reel-box rv d2">
+      <div class="play-btn">▶</div>
+      <div class="reel-hint">Add your YouTube video link here</div>
+    </div>
+  </div>
+</section>
+
+<div class="s-divide"></div>
+
+<!-- ════ TOUR ════ -->
+<section id="tour">
+  <div class="tour-wrap">
+    <div class="tour-top">
+      <div>
+        <div class="s-num rv rv-l">03 — Live Dates</div>
+        <h2 class="s-heading rv d1" style="margin-bottom:0">ON THE<br><span class="cr">ROAD</span></h2>
+      </div>
+      <a href="#contact" class="btn-border rv d2">Book for Your Event</a>
+    </div>
+    <div class="timeline">
+      <div class="t-row rv">
+        <div><div class="t-day">14</div><div class="t-mon">Jun 2025</div></div>
+        <div><div class="t-venue">Crossroads Church — Main Stage</div><div class="t-city">Nashville, TN · Doors 6:30 PM</div><div class="t-tag">Worship Night</div></div>
+        <a href="#" class="t-tix">Get Tickets →</a>
+      </div>
+      <div class="t-row rv d1">
+        <div><div class="t-day">21</div><div class="t-mon">Jun 2025</div></div>
+        <div><div class="t-venue">Hope Festival — Outdoor Stage</div><div class="t-city">Dallas, TX · 4:00 PM</div><div class="t-tag">Festival</div></div>
+        <a href="#" class="t-tix">Get Tickets →</a>
+      </div>
+      <div class="t-row rv d2">
+        <div><div class="t-day">04</div><div class="t-mon">Jul 2025</div></div>
+        <div><div class="t-venue">Redeemer Community Church</div><div class="t-city">Atlanta, GA · Doors 7:00 PM</div><div class="t-tag">Rock &amp; Worship</div></div>
+        <a href="#" class="t-tix">Get Tickets →</a>
+      </div>
+      <div class="t-row rv d3">
+        <div><div class="t-day">19</div><div class="t-mon">Jul 2025</div></div>
+        <div><div class="t-venue">The Vine Worship Night</div><div class="t-city">Phoenix, AZ · 6:00 PM</div><div class="t-tag">Worship</div></div>
+        <a href="#" class="t-tix">Get Tickets →</a>
+      </div>
+      <div class="t-row rv d4">
+        <div><div class="t-day">02</div><div class="t-mon">Aug 2025</div></div>
+        <div><div class="t-venue">Living Waters Church Festival</div><div class="t-city">Denver, CO · 5:00 PM</div><div class="t-tag">Festival</div></div>
+        <a href="#" class="t-tix">Get Tickets →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ CONTACT ════ -->
+<section id="contact">
+  <div class="con-left">
+    <div class="s-num" style="color:rgba(237,224,216,0.35)">04 — Contact</div>
+    <h2 class="con-heading">
+      BOOK<br>
+      <span class="dim">JUDAH</span><br>
+      PLOWS
+    </h2>
+    <p class="con-sub">Churches, festivals, conferences, arenas — wherever people need to encounter God through music, we'll be there.</p>
+    <div class="con-details">
+      <div class="c-row">
+        <div class="c-icon">✉</div>
+        <div><div class="c-label">Booking Email</div><div class="c-val"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c0a2afafaba9aea780aab5a4a1a8b0acafb7b3eea3afad">[email&#160;protected]</a></div></div>
+      </div>
+      <div class="c-row">
+        <div class="c-icon">📞</div>
+        <div><div class="c-label">Phone</div><div class="c-val">+1 (000) 000-0000</div></div>
+      </div>
+      <div class="c-row">
+        <div class="c-icon">📍</div>
+        <div><div class="c-label">Based In</div><div class="c-val">Your City, State</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="con-right">
+    <div class="s-num rv rv-l">Send a Message</div>
+    <div class="con-form rv d1">
+      <div class="f-row">
+        <input type="text" class="f-inp" placeholder="Your Name"/>
+        <input type="email" class="f-inp" placeholder="Email Address"/>
+      </div>
+      <select class="f-inp wide">
+        <option value="">Inquiry Type...</option>
+        <option>Booking / Performance</option>
+        <option>General Inquiry</option>
+        <option>Press / Media</option>
+        <option>Collaboration</option>
+      </select>
+      <div class="f-row">
+        <input type="date" class="f-inp"/>
+        <input type="text" class="f-inp" placeholder="Event Location"/>
+      </div>
+      <textarea class="f-inp wide" placeholder="Tell us about your event..."></textarea>
+      <button class="f-send">Send Message</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════ FOOTER ════ -->
+<footer>
+  <div>
+    <div class="f-logo">JUDAH <em>PLOWS</em></div>
+    <div class="f-tag">Rock · Worship · Fire</div>
+  </div>
+  <div class="f-copy">© 2025 Judah Plows · All Rights Reserved · Music for His Glory</div>
+  <div class="f-socs">
+    <a href="#" class="f-soc">ig</a>
+    <a href="#" class="f-soc">fb</a>
+    <a href="#" class="f-soc">yt</a>
+    <a href="#" class="f-soc">sp</a>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// Letterbox open
+window.addEventListener('load', function(){
+  setTimeout(function(){
+    document.getElementById('lbt').classList.add('open');
+    document.getElementById('lbb').classList.add('open');
+  }, 350);
+});
+
+// Nav hide on scroll down, show on scroll up
+var lastSY = 0;
+window.addEventListener('scroll', function(){
+  var sy = window.scrollY;
+  var nav = document.getElementById('nav');
+  if(sy > lastSY && sy > 180){
+    nav.classList.add('hidden');
+  } else {
+    nav.classList.remove('hidden');
+  }
+  lastSY = sy;
+}, {passive: true});
+
+// Mobile menu
+function closeMob(){
+  document.getElementById('mobNav').classList.remove('open');
+}
+document.getElementById('hamBtn').addEventListener('click', function(){
+  document.getElementById('mobNav').classList.toggle('open');
+});
+</script>
+</body>
+</html>
